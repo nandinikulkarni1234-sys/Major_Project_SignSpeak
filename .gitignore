@@ -1,0 +1,78 @@
+# Environment & Secrets
+.env
+*.env
+!.env.example
+
+# Node.js
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+.venv*/
+venv/
+env/
+ENV/
+
+# Editors & OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Raw Datasets & Intermediate Training Checkpoints (exceeds repository recommended size)
+HandSignDetection/Data/
+HandSignDetection/SentenceData/
+HandSignDetection/SentenceLandmarks/
+HandSignDetection/OLD_SentenceLandmarks/
+HandSignDetection/best_stage1.h5
+HandSignDetection/best_stage2.h5
+GPU_Train/
+GPU_Train.zip
+*.zip
+*.tar.gz
+
+# Local Debug Artifacts
+backend/debug_static.jpg
+contact_sheet.jpg
+two_hands_detector.py
+
+# Unrelated Templates & Empty Directories
+app-landing-page-template-main/
+signspeak-frontend/
+
+# Git metadata backups
+**/.git_backup*

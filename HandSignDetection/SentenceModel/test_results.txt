@@ -1,0 +1,83 @@
+Sentence Landmark LSTM Results
+===============================
+
+Classes: ['Are_you_busy', 'Be_careful', 'Call_me_later', "Don't_worry", 'Go_Straight', 'Good_Afternoon', 'Good_Evening', 'Good_Morning', 'Had_a_Lunch', 'Have_a_Good_Day', 'Help_Me', 'How_are_you', 'I_am_Fine', 'I_am_deaf', 'I_am_happy', 'I_am_lost', 'I_am_working', "I_don't_know", 'I_like_coffee', 'I_miss_you', 'Nice_to_meet_you', 'No_Gesture', 'Open_the_computer', 'See_you_later', 'Sit_down', 'Stand_up', 'Thank_you', 'What_are_you_doing', 'What_is_the_time', 'What_is_your_name', 'You_are_my_friend']
+Total samples: 1060
+Training samples: 848
+Testing samples: 212
+
+Test Loss: 0.09177649021148682
+Test Accuracy: 0.9811320900917053
+
+Classification Report:
+                    precision    recall  f1-score   support
+
+      Are_you_busy       1.00      1.00      1.00         7
+        Be_careful       1.00      1.00      1.00         7
+     Call_me_later       1.00      1.00      1.00         7
+       Don't_worry       1.00      1.00      1.00         7
+       Go_Straight       1.00      0.86      0.92         7
+    Good_Afternoon       1.00      1.00      1.00         7
+      Good_Evening       1.00      1.00      1.00         7
+      Good_Morning       1.00      0.86      0.92         7
+       Had_a_Lunch       1.00      1.00      1.00         7
+   Have_a_Good_Day       1.00      1.00      1.00         6
+           Help_Me       1.00      1.00      1.00         7
+       How_are_you       1.00      1.00      1.00         7
+         I_am_Fine       1.00      1.00      1.00         7
+         I_am_deaf       1.00      1.00      1.00         7
+        I_am_happy       1.00      1.00      1.00         7
+         I_am_lost       1.00      1.00      1.00         7
+      I_am_working       1.00      1.00      1.00         7
+      I_don't_know       1.00      1.00      1.00         7
+     I_like_coffee       1.00      1.00      1.00         7
+        I_miss_you       1.00      1.00      1.00         7
+  Nice_to_meet_you       1.00      0.86      0.92         7
+        No_Gesture       1.00      1.00      1.00         4
+ Open_the_computer       1.00      1.00      1.00         7
+     See_you_later       0.88      1.00      0.93         7
+          Sit_down       1.00      1.00      1.00         7
+          Stand_up       1.00      1.00      1.00         7
+         Thank_you       1.00      1.00      1.00         7
+What_are_you_doing       1.00      1.00      1.00         6
+  What_is_the_time       0.88      1.00      0.93         7
+ What_is_your_name       0.78      1.00      0.88         7
+ You_are_my_friend       1.00      0.86      0.92         7
+
+          accuracy                           0.98       212
+         macro avg       0.98      0.98      0.98       212
+      weighted avg       0.98      0.98      0.98       212
+
+
+Confusion Matrix:
+[[7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0]
+ [0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 0 0 0 0 0 0 0 1 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 4 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 6 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 7 0]
+ [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 6]]
