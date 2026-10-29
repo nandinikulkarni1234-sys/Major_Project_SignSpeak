@@ -1,0 +1,311 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --primary: #0F766E;
+    --primary-dark: #115E59;
+    --primary-light: #DFF5F1;
+    --primary-soft: #DFF5F1;
+    --primary-hover: #0D655E;
+    --accent: #0F766E;
+    --accent-hover: #0D655E;
+    --accent-border: #99F6E4;
+    --accent-text: #115E59;
+    --accent-ring: rgba(15, 118, 110, 0.4);
+
+    /* Aliases for brand variables */
+    --brand-primary: var(--primary);
+    --brand-hover: var(--primary-hover);
+    --brand-accent: var(--accent);
+    --brand-soft: var(--primary-soft);
+    --brand-border: var(--accent-border);
+    --brand-text: var(--accent-text);
+    --brand-ring: var(--accent-ring);
+
+    --app-font-scale: 1rem;
+    --transition-speed: 200ms;
+  }
+
+  body {
+    background-color: #FAF9F6;
+    color: #17201F;
+    overflow-x: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .dark body {
+    background-color: #0B1716;
+    color: #f1f5f9;
+  }
+
+  .dark .bg-slate-900 {
+    background-color: #102321;
+  }
+
+  .dark .border-slate-800 {
+    border-color: #193834;
+  }
+
+  .dark .bg-slate-800\/60,
+  .dark .bg-slate-800\/50,
+  .dark .bg-slate-800\/40,
+  .dark .bg-slate-800 {
+    background-color: #142c29;
+  }
+
+  .dark .border-slate-700 {
+    border-color: #1e443f;
+  }
+
+  html {
+    font-size: var(--app-font-scale);
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Kannada", "Tunga", "Mallige", "Noto Sans Devanagari", "Mangal", "Noto Sans Tamil", "Latha", "Noto Sans Telugu", "Gautami", "Nirmala UI", sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* Accessibility: Large Text Mode */
+  html.text-large {
+    --app-font-scale: 1.15rem;
+  }
+
+  html.text-xlarge {
+    --app-font-scale: 1.25rem;
+  }
+
+  /* Accessibility: High Contrast Mode */
+  html.high-contrast {
+    filter: contrast(125%);
+  }
+
+  html.high-contrast body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  html.high-contrast.dark body {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+  }
+
+  html.high-contrast .border-slate-200,
+  html.high-contrast .border-slate-100,
+  html.high-contrast .border-slate-700 {
+    border-color: #000000 !important;
+  }
+
+  html.high-contrast.dark .border-slate-800,
+  html.high-contrast.dark .border-slate-700 {
+    border-color: #ffffff !important;
+  }
+
+  /* Accessibility: Reduced Motion */
+  html.reduce-motion *,
+  html.reduce-motion *::before,
+  html.reduce-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Custom scrollbar for clean dashboard view */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+/* Pulse animation for microphone */
+@keyframes micPulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 16px rgba(239, 68, 68, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+.mic-pulse-active {
+  animation: micPulse 1.8s infinite;
+}
+
+/* Audio waveform animation */
+@keyframes soundwave {
+  0%, 100% {
+    height: 6px;
+  }
+  50% {
+    height: 28px;
+  }
+}
+
+.soundwave-bar {
+  animation: soundwave 1s ease-in-out infinite;
+}
+
+/* Motion Primitives for SignSpeak UI */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes subtleGlow {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(1.08);
+  }
+}
+
+.motion-fade-in {
+  animation: fadeInUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.motion-delay-1 {
+  animation-delay: 60ms;
+}
+
+.motion-delay-2 {
+  animation-delay: 120ms;
+}
+
+.motion-delay-3 {
+  animation-delay: 180ms;
+}
+
+.motion-float {
+  animation: subtleFloat 4s ease-in-out infinite;
+}
+
+.motion-glow {
+  animation: subtleGlow 5s ease-in-out infinite;
+}
+
+/* Accessible Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  .motion-fade-in,
+  .motion-float,
+  .motion-glow,
+  .mic-pulse-active,
+  .soundwave-bar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+html.reduce-motion .motion-fade-in,
+html.reduce-motion .motion-float,
+html.reduce-motion .motion-glow,
+html.reduce-motion .mic-pulse-active,
+html.reduce-motion .soundwave-bar {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+/* Clarify top-right language selector purpose (UI / Interface Language) */
+header .relative:has(select[aria-label="Interface & Output Language"])::before {
+  content: "Language:";
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+  margin-right: 5px;
+  letter-spacing: 0.01em;
+  display: none;
+}
+
+@media (min-width: 640px) {
+  header .relative:has(select[aria-label="Interface & Output Language"])::before {
+    display: inline-block;
+  }
+}
+
+.dark header .relative:has(select[aria-label="Interface & Output Language"])::before {
+  color: #94a3b8;
+}
+
+/* Pulsecheck-inspired Design Utilities */
+.pulsecheck-hero-mesh {
+  background: 
+    radial-gradient(ellipse 80% 60% at 50% -10%, rgba(15, 118, 110, 0.35), transparent 70%),
+    radial-gradient(circle at 15% 90%, rgba(17, 94, 89, 0.25), transparent 50%),
+    linear-gradient(180deg, #0B1716 0%, #0F201E 50%, #081211 100%);
+}
+
+.pulsecheck-glass-nav {
+  background: rgba(15, 32, 30, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.pulsecheck-card {
+  border-radius: 1.5rem;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 30px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dark .pulsecheck-card {
+  background-color: #102321;
+  border-color: #1e443f;
+  box-shadow: 0 10px 30px -4px rgba(0, 0, 0, 0.45);
+}
+
+.pulsecheck-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -8px rgba(15, 118, 110, 0.15), 0 8px 16px -4px rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 118, 110, 0.4);
+}
+
+.dark .pulsecheck-card:hover {
+  box-shadow: 0 20px 40px -8px rgba(15, 118, 110, 0.3);
+  border-color: #2dd4bf;
+}
+
