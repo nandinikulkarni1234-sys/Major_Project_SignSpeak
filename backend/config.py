@@ -20,34 +20,32 @@ def find_path(env_var: str, candidates: list[Path]) -> Path:
 STATIC_MODEL_PATH = find_path(
     "STATIC_MODEL_PATH",
     [
-        HAND_SIGN_DIR / "Model" / "keras_model.h5",
         BACKEND_DIR / "models" / "keras_model.h5",
-        #HAND_SIGN_DIR / "Model1" / "keras_model.h5",
+        HAND_SIGN_DIR / "Model" / "keras_model.h5",
     ]
 )
 
 STATIC_LABELS_PATH = find_path(
     "STATIC_LABELS_PATH",
     [
-        HAND_SIGN_DIR / "Model" / "labels.txt",
         BACKEND_DIR / "models" / "labels.txt",
-        #HAND_SIGN_DIR / "Model1" / "labels.txt",
+        HAND_SIGN_DIR / "Model" / "labels.txt",
     ]
 )
 
 SENTENCE_MODEL_PATH = find_path(
     "SENTENCE_MODEL_PATH",
     [
-        HAND_SIGN_DIR / "SentenceModel" / "sentence_lstm_model.keras",
         BACKEND_DIR / "models" / "sentence_lstm_model.keras",
+        HAND_SIGN_DIR / "SentenceModel" / "sentence_lstm_model.keras",
     ]
 )
 
 SENTENCE_CLASSES_PATH = find_path(
     "SENTENCE_CLASSES_PATH",
     [
-        HAND_SIGN_DIR / "SentenceModel" / "class_names.json",
         BACKEND_DIR / "models" / "class_names.json",
+        HAND_SIGN_DIR / "SentenceModel" / "class_names.json",
     ]
 )
 

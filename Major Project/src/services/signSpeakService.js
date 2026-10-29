@@ -23,9 +23,26 @@ import {
   projectMeta
 } from '../data/mockData';
 
-const BACKEND_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_BACKEND_URL && !import.meta.env.VITE_BACKEND_URL.startsWith('http'))
-  ? import.meta.env.VITE_BACKEND_URL
-  : '/api';
+/**
+ * Resolves the backend API URL across development and production environments:
+ * 1. An absolute production URL (e.g. 'https://signspeak-backend.onrender.com')
+ * 2. An absolute local development URL (e.g. 'http://127.0.0.1:8000')
+ * 3. A relative proxy path (e.g. '/api' for Vite dev proxy or Vercel rewrite)
+ * Trailing slashes are stripped to ensure clean URL concatenation.
+ */
+export const getBackendUrl = () => {
+  const envUrl = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_BACKEND_URL)
+    ? String(import.meta.env.VITE_BACKEND_URL).trim()
+    : '';
+
+  if (envUrl) {
+    return envUrl.replace(/\/+$/, '');
+  }
+
+  return '/api';
+};
+
+export const BACKEND_URL = getBackendUrl();
 
 // Simulated in-memory storage for interactive history operations during session
 let currentHistory = [...mockInitialHistory];
@@ -106,6 +123,13 @@ export const signSpeakService = {
   },
 
   /**
+   * Return complete URL for synthesized Text-to-Speech playback.
+   */
+  getTtsUrl: (text, lang = 'en') => {
+    return `${BACKEND_URL}/tts?text=${encodeURIComponent(text.trim())}&lang=${encodeURIComponent(lang)}`;
+  },
+
+  /**
    * Translate recognized text to target language via FastAPI POST /translate.
    * @param {string} text - The recognized ISL sign/phrase/sentence to translate
    * @param {string} targetLanguage - ISO / BCP-47 language code (e.g. 'hi', 'kn', 'mr', 'ta', 'te', 'en')
@@ -116,38 +140,94 @@ export const signSpeakService = {
       return { success: true, translatedText: '', originalText: text };
     }
 
+    // Normalize target language code (supports 'kn', 'kannada', 'kn-IN', etc.)
+    let cleanTarget = (targetLanguage || 'hi').toLowerCase().trim();
+    if (cleanTarget.startsWith('kn') || cleanTarget === 'kannada') cleanTarget = 'kn';
+    else if (cleanTarget.startsWith('te') || cleanTarget === 'telugu') cleanTarget = 'te';
+    else if (cleanTarget.startsWith('mr') || cleanTarget === 'marathi') cleanTarget = 'mr';
+    else if (cleanTarget.startsWith('ta') || cleanTarget === 'tamil') cleanTarget = 'ta';
+    else if (cleanTarget.startsWith('hi') || cleanTarget === 'hindi') cleanTarget = 'hi';
+    else if (cleanTarget.startsWith('en') || cleanTarget === 'english') cleanTarget = 'en';
+
     try {
       const response = await fetch(`${BACKEND_URL}/translate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text: text.trim(),
-          target_language: targetLanguage,
+          target_language: cleanTarget,
           source_language: sourceLanguage
         })
       });
 
-      if (!response.ok) {
-        throw new Error(`Translation API error: ${response.status}`);
+      let result = null;
+      try {
+        result = await response.json();
+      } catch {
+        // Body was empty or non-JSON
       }
 
-      const result = await response.json();
-      return {
-        success: Boolean(result.success),
-        translatedText: result.translated_text || text,
-        originalText: text,
-        sourceLanguage: result.source_language,
-        targetLanguage: result.target_language
-      };
-    } catch (err) {
-      console.warn('Backend /translate request failed, falling back to client dictionary:', err);
-      const { translateIslOutput } = await import('../i18n/outputTranslations');
-      const fallback = translateIslOutput(text, targetLanguage);
+      if (!response.ok || !result || !result.success) {
+        const errorDetail = result?.error || `Translation API error: ${response.status}`;
+        throw new Error(errorDetail);
+      }
+
       return {
         success: true,
-        translatedText: fallback || text,
+        translatedText: result.translated_text || '',
         originalText: text,
-        fallback: true
+        sourceLanguage: result.source_language,
+        targetLanguage: cleanTarget,
+        fallback: false,
+        error: null
+      };
+    } catch (err) {
+      console.warn('Backend /translate request failed, checking client dictionary fallback:', err.message);
+
+      // Attempt client dictionary fallback
+      try {
+        const { translateIslOutput } = await import('../i18n/outputTranslations');
+        const fallback = translateIslOutput(text, cleanTarget);
+
+        // Check whether the client dictionary actually translated the phrase
+        const hasDictionaryMatch = fallback && fallback.trim().toLowerCase() !== text.trim().toLowerCase();
+
+        if (hasDictionaryMatch) {
+          return {
+            success: true,
+            translatedText: fallback,
+            originalText: text,
+            targetLanguage: cleanTarget,
+            fallback: true,
+            error: null
+          };
+        }
+      } catch (fallbackErr) {
+        console.warn('Client dictionary lookup failed:', fallbackErr);
+      }
+
+      // If target language is English and input is already English, it's valid
+      const targetIsEnglish = cleanTarget === 'en';
+      if (targetIsEnglish) {
+        return {
+          success: true,
+          translatedText: text,
+          originalText: text,
+          targetLanguage: cleanTarget,
+          fallback: false,
+          error: null
+        };
+      }
+
+      // Translation failed and no dictionary fallback exists:
+      // Return clean failure. Do NOT report unchanged original text as translated text.
+      return {
+        success: false,
+        translatedText: '',
+        originalText: text,
+        targetLanguage: cleanTarget,
+        fallback: false,
+        error: err.message || 'Translation service unavailable'
       };
     }
   },

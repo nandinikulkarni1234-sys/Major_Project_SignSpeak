@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { BACKEND_URL } from '../services/signSpeakService';
 
 export const APP_COLORS = [
   {
@@ -313,50 +314,81 @@ export function SettingsProvider({ children }) {
       setActiveSpeechCaption(null);
     }, 3500);
 
+    // Determine target language code: fallback to stored interface language
+    let savedLang = 'en';
+    try {
+      savedLang = localStorage.getItem('signspeak_interface_language') || 'en';
+    } catch {}
+    const rawTarget = (langCode || savedLang || 'en').toLowerCase().trim();
+
+    let target = 'en';
+    if (rawTarget.startsWith('hi') || rawTarget === 'hindi') target = 'hi';
+    else if (rawTarget.startsWith('kn') || rawTarget === 'kannada') target = 'kn';
+    else if (rawTarget.startsWith('ta') || rawTarget === 'tamil') target = 'ta';
+    else if (rawTarget.startsWith('te') || rawTarget === 'telugu') target = 'te';
+    else if (rawTarget.startsWith('mr') || rawTarget === 'marathi') target = 'mr';
+    else target = 'en';
+
+    const bcp47Map = {
+      en: 'en-IN',
+      hi: 'hi-IN',
+      kn: 'kn-IN',
+      ta: 'ta-IN',
+      te: 'te-IN',
+      mr: 'mr-IN'
+    };
+    const bcp47Lang = bcp47Map[target] || 'en-IN';
+
+    // Audio stream fallback for languages not natively supported by the OS speech engine (kn, te, mr, ta)
+    const playAudioStream = () => {
+      try {
+        const audioUrl = `${BACKEND_URL}/tts?text=${encodeURIComponent(text.trim())}&lang=${target}`;
+        const audio = new Audio(audioUrl);
+        audio.play().catch(() => {
+          // Direct fallback if proxy is unavailable
+          const directUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text.trim())}&tl=${target}&client=tw-ob`;
+          const directAudio = new Audio(directUrl);
+          directAudio.play().catch((playErr) => {
+            console.warn('Audio playback unavailable:', playErr);
+          });
+        });
+      } catch (audioErr) {
+        console.warn('Audio stream creation failed:', audioErr);
+      }
+    };
+
     // Browser Speech Synthesis
     if ('speechSynthesis' in window) {
       try {
-        window.speechSynthesis.cancel(); // Stop any pending speech
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.rate = voiceSpeed;
-        utterance.pitch = voicePitch;
-
-        // Determine target language code: fallback to stored interface language
-        let savedLang = 'en';
-        try {
-          savedLang = localStorage.getItem('signspeak_interface_language') || 'en';
-        } catch {}
-        const target = (langCode || savedLang || 'en').toLowerCase();
-
-        if (target === 'hi' || target === 'hindi') {
-          utterance.lang = 'hi-IN';
-        } else if (target === 'kn' || target === 'kannada') {
-          utterance.lang = 'kn-IN';
-        } else if (target === 'ta' || target === 'tamil') {
-          utterance.lang = 'ta-IN';
-        } else if (target === 'te' || target === 'telugu') {
-          utterance.lang = 'te-IN';
-        } else if (target === 'mr' || target === 'marathi') {
-          utterance.lang = 'mr-IN';
-        } else {
-          utterance.lang = 'en-IN';
-        }
-
-        // Try to match an installed browser voice for the target language
-        const voices = window.speechSynthesis.getVoices();
+        const voices = window.speechSynthesis.getVoices() || [];
         const matchedVoice = voices.find((v) =>
-          v.lang === utterance.lang ||
-          v.lang.replace('_', '-').toLowerCase() === utterance.lang.toLowerCase() ||
+          v.lang === bcp47Lang ||
+          v.lang.replace('_', '-').toLowerCase() === bcp47Lang.toLowerCase() ||
           v.lang.toLowerCase().startsWith(target)
         );
-        if (matchedVoice) {
-          utterance.voice = matchedVoice;
-        }
 
-        window.speechSynthesis.speak(utterance);
+        if (matchedVoice) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.voice = matchedVoice;
+          utterance.lang = bcp47Lang;
+          utterance.rate = voiceSpeed;
+          utterance.pitch = voicePitch;
+          utterance.onerror = (e) => {
+            console.warn('Speech synthesis utterance error, falling back to audio stream:', e);
+            playAudioStream();
+          };
+          window.speechSynthesis.speak(utterance);
+        } else {
+          // System has no native voice installed for this language (e.g., kn, te, mr, ta on Windows)
+          playAudioStream();
+        }
       } catch (err) {
         console.warn('Speech synthesis unavailable:', err);
+        playAudioStream();
       }
+    } else {
+      playAudioStream();
     }
   };
 

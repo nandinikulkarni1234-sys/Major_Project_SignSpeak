@@ -1,10 +1,11 @@
+import os
 import logging
 from contextlib import asynccontextmanager
 from pydantic import BaseModel
 import requests
 from fastapi import FastAPI, File, UploadFile, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 
 from services.static_predictor import StaticPredictor
 from services.sentence_predictor import SentencePredictor
@@ -49,15 +50,23 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# CORS configuration for Vite frontend (localhost:5173) and local development
+# CORS configuration: allows local Vite development and dynamically configured production domains
+default_origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",
+]
+
+env_cors = os.getenv("CORS_ORIGINS", "")
+if env_cors.strip():
+    configured_origins = [origin.strip() for origin in env_cors.split(",") if origin.strip()]
+    origins = list(dict.fromkeys(default_origins + configured_origins))
+else:
+    origins = default_origins + ["*"]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:3000",
-        "*"
-    ],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -193,6 +202,16 @@ async def predict_sentence(file: UploadFile = File(...)):
         )
 
 
+LANGUAGE_CODE_MAP = {
+    "en": "en", "english": "en", "en-in": "en", "en-us": "en", "en-gb": "en",
+    "hi": "hi", "hindi": "hi", "hi-in": "hi",
+    "kn": "kn", "kannada": "kn", "kn-in": "kn",
+    "te": "te", "telugu": "te", "te-in": "te",
+    "mr": "mr", "marathi": "mr", "mr-in": "mr",
+    "ta": "ta", "tamil": "ta", "ta-in": "ta",
+}
+
+
 class TranslationRequest(BaseModel):
     text: str
     target_language: str
@@ -214,8 +233,11 @@ async def translate_text(req: TranslationRequest):
             "target_language": req.target_language,
         }
 
-    target = req.target_language.split("-")[0].lower()
-    source = req.source_language.split("-")[0].lower() if req.source_language != "auto" else "auto"
+    raw_target = req.target_language.strip().lower()
+    target = LANGUAGE_CODE_MAP.get(raw_target, LANGUAGE_CODE_MAP.get(raw_target.split("-")[0], raw_target.split("-")[0]))
+
+    raw_source = req.source_language.strip().lower()
+    source = "auto" if raw_source == "auto" else LANGUAGE_CODE_MAP.get(raw_source, LANGUAGE_CODE_MAP.get(raw_source.split("-")[0], raw_source.split("-")[0]))
 
     if target == source or (source == "auto" and target == "en" and req.text.isascii()):
         return {
@@ -226,37 +248,43 @@ async def translate_text(req: TranslationRequest):
             "target_language": target,
         }
 
-    url = "https://translate.googleapis.com/translate_a/t"
     headers = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     }
 
     resp = None
     last_error = None
-    for client_id in ["dict-chrome-ex", "it"]:
-        try:
-            params = {
-                "client": client_id,
-                "sl": source,
-                "tl": target,
-            }
-            resp = requests.post(
-                url,
-                params=params,
-                data={"q": req.text.strip()},
-                headers=headers,
-                timeout=5,
-            )
-            if resp.status_code == 200:
-                break
-            else:
-                logger.warning(
-                    f"Translation with client '{client_id}' returned status {resp.status_code}: {resp.text}"
+    hosts = ["translate.googleapis.com", "translate.google.com"]
+    clients = ["dict-chrome-ex", "gtx"]
+
+    for host in hosts:
+        for client_id in clients:
+            try:
+                url = f"https://{host}/translate_a/t"
+                params = {
+                    "client": client_id,
+                    "sl": source,
+                    "tl": target,
+                }
+                resp = requests.post(
+                    url,
+                    params=params,
+                    data={"q": req.text.strip()},
+                    headers=headers,
+                    timeout=5,
                 )
-        except Exception as e:
-            last_error = e
-            logger.warning(f"Translation request with client '{client_id}' failed: {e}")
-            resp = None
+                if resp.status_code == 200:
+                    break
+                else:
+                    logger.warning(
+                        f"Translation on {host} with client '{client_id}' returned status {resp.status_code}"
+                    )
+            except Exception as e:
+                last_error = e
+                logger.warning(f"Translation on {host} with client '{client_id}' failed: {e}")
+                resp = None
+        if resp is not None and resp.status_code == 200:
+            break
 
     if resp is not None and resp.status_code == 200:
         try:
@@ -281,31 +309,83 @@ async def translate_text(req: TranslationRequest):
             else:
                 translated_text = str(data)
 
+            if not translated_text:
+                return JSONResponse(
+                    status_code=status.HTTP_502_BAD_GATEWAY,
+                    content={
+                        "success": False,
+                        "original_text": req.text,
+                        "translated_text": None,
+                        "error": "Upstream translation service returned empty response",
+                        "target_language": target,
+                    }
+                )
+
             return {
                 "success": True,
                 "original_text": req.text,
-                "translated_text": translated_text or req.text,
+                "translated_text": translated_text,
                 "source_language": detected_source,
                 "target_language": target,
             }
         except Exception as parse_err:
             logger.error(f"Error parsing translation response: {parse_err}", exc_info=True)
-            return {
-                "success": False,
-                "original_text": req.text,
-                "translated_text": req.text,
-                "error": f"Failed to parse translation response: {parse_err}",
-                "target_language": target,
-            }
+            return JSONResponse(
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                content={
+                    "success": False,
+                    "original_text": req.text,
+                    "translated_text": None,
+                    "error": f"Failed to parse translation response: {parse_err}",
+                    "target_language": target,
+                }
+            )
 
     status_detail = f"status {resp.status_code}" if resp is not None else str(last_error or "Service unavailable")
-    return {
-        "success": False,
-        "original_text": req.text,
-        "translated_text": req.text,
-        "error": f"Translation failed: {status_detail}",
-        "target_language": target,
+    return JSONResponse(
+        status_code=status.HTTP_502_BAD_GATEWAY,
+        content={
+            "success": False,
+            "original_text": req.text,
+            "translated_text": None,
+            "error": f"Translation failed: {status_detail}",
+            "target_language": target,
+        }
+    )
+
+
+@app.get("/tts", tags=["Translation"])
+async def text_to_speech(text: str, lang: str = "en"):
+    """
+    Returns audio/mpeg stream for synthesized speech across all 6 Indian languages
+    (en, hi, kn, te, mr, ta).
+    """
+    if not text or not text.strip():
+        raise HTTPException(status_code=400, detail="Text parameter is required")
+
+    clean_lang = LANGUAGE_CODE_MAP.get(lang.lower().strip(), LANGUAGE_CODE_MAP.get(lang.lower().strip().split("-")[0], "en"))
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     }
+
+    hosts = ["translate.google.com", "translate.googleapis.com"]
+    last_error = None
+    for host in hosts:
+        try:
+            url = f"https://{host}/translate_tts"
+            params = {
+                "ie": "UTF-8",
+                "q": text.strip(),
+                "tl": clean_lang,
+                "client": "tw-ob"
+            }
+            resp = requests.get(url, params=params, headers=headers, timeout=5)
+            if resp.status_code == 200 and len(resp.content) > 0:
+                return Response(content=resp.content, media_type="audio/mpeg")
+        except Exception as e:
+            last_error = e
+
+    raise HTTPException(status_code=502, detail=f"TTS service unavailable: {last_error}")
 
 
 if __name__ == "__main__":
