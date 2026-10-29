@@ -125,20 +125,29 @@ export default function ContinuousRecognitionPage() {
   return (
     <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-12">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-xl sm:text-2xl font-bold font-heading text-slate-900 dark:text-white">
               {t('continuousPageTitle', 'Continuous Sequence Recognition')}
             </h2>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[var(--primary-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] font-bold flex items-center gap-1 shrink-0">
-              <Cpu className="w-3 h-3" />
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 flex items-center gap-1.5 shrink-0 shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
+              <Cpu className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
               MediaPipe + LSTM
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             {t('continuousPageDesc', 'Record a 5-second video sequence to recognize continuous Indian Sign Language phrases and sentences.')}
           </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800">
+            126 Landmarks
+          </span>
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            30-Frame Buffer
+          </span>
         </div>
       </div>
 

@@ -137,20 +137,29 @@ export default function StaticRecognitionPage() {
   return (
     <div className="space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-12">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h2 className="text-xl sm:text-2xl font-bold font-heading text-slate-900 dark:text-white">
               {t('staticPageTitle', 'Static Sign Recognition')}
             </h2>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[var(--primary-soft)] text-[var(--accent-text)] border border-[var(--accent-border)] font-bold flex items-center gap-1 shrink-0">
-              <Cpu className="w-3 h-3" />
-              MobileNetV2
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 dark:bg-teal-950/70 text-teal-800 dark:text-teal-300 border border-teal-200 dark:border-teal-800 flex items-center gap-1.5 shrink-0 shadow-xs">
+              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+              <Cpu className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+              MobileNetV2 CNN
             </span>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
             {t('staticPageDesc', 'Capture a single webcam frame to classify Indian Sign Language signs using the MobileNetV2 static model.')}
           </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-teal-50/70 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800">
+            45 ISL Classes
+          </span>
+          <span className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            &lt;50ms Latency
+          </span>
         </div>
       </div>
 

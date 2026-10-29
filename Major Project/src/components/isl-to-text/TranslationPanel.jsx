@@ -5,7 +5,8 @@ import {
   Copy,
   Check,
   Loader2,
-  Sparkles
+  Sparkles,
+  AlertCircle
 } from 'lucide-react';
 import Button from '../common/Button';
 import { signSpeakService } from '../../services/signSpeakService';
@@ -44,16 +45,17 @@ export default function TranslationPanel({ recognizedText = '' }) {
 
     try {
       const res = await signSpeakService.translateText(text, lang);
-      if (res && res.success) {
-        setTranslatedText(res.translatedText || text);
+      if (res && res.success && res.translatedText) {
+        setTranslatedText(res.translatedText);
+        setError(res.fallback ? 'Offline dictionary translation' : null);
       } else {
-        setError(res?.error || 'Translation failed');
-        setTranslatedText(res?.translatedText || text);
+        setTranslatedText('');
+        setError(res?.error || 'Translation service unavailable');
       }
     } catch (err) {
       console.warn('Translation error:', err);
-      setError(err.message);
-      setTranslatedText(text);
+      setTranslatedText('');
+      setError(err?.message || 'Translation failed');
     } finally {
       setIsTranslating(false);
     }
@@ -65,9 +67,10 @@ export default function TranslationPanel({ recognizedText = '' }) {
   }, [recognizedText, targetLang, handleTranslate]);
 
   const handleSpeak = () => {
-    const textToSpeak = translatedText || recognizedText;
-    if (textToSpeak && textToSpeak.trim()) {
-      speakText(textToSpeak, targetLang);
+    if (translatedText && translatedText.trim()) {
+      speakText(translatedText, targetLang);
+    } else if (recognizedText && recognizedText.trim()) {
+      speakText(recognizedText, 'en');
     }
   };
 
@@ -132,20 +135,33 @@ export default function TranslationPanel({ recognizedText = '' }) {
               <Loader2 className="w-4 h-4 animate-spin text-[var(--brand-accent)] shrink-0" />
               <span>Translating to {activeLangObj.label}...</span>
             </div>
+          ) : error && !translatedText ? (
+            <div className="flex items-start gap-2.5 text-xs text-rose-600 dark:text-rose-400 py-1">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
+              <div className="min-w-0">
+                <span className="font-semibold block">Translation Unavailable</span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 block break-words">
+                  {error.includes('Failed to resolve') || error.includes('NameResolutionError') || error.includes('11001')
+                    ? 'Network / DNS resolution error reaching translation service. Original text preserved.'
+                    : error}
+                </span>
+              </div>
+            </div>
           ) : translatedText ? (
-            <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-wide break-words">
-              {translatedText}
-            </p>
+            <div className="min-w-0">
+              <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-wide break-words">
+                {translatedText}
+              </p>
+              {error && (
+                <span className="text-[10px] text-amber-500 italic block mt-0.5">
+                  ({error})
+                </span>
+              )}
+            </div>
           ) : (
             <p className="text-xs text-slate-400 italic">
-              {recognizedText ? 'Translating...' : 'Awaiting sign recognition to display translation.'}
+              {recognizedText ? 'Awaiting translation...' : 'Awaiting sign recognition to display translation.'}
             </p>
-          )}
-
-          {error && (
-            <span className="text-[10px] text-amber-500 italic block shrink-0">
-              (Offline fallback)
-            </span>
           )}
         </div>
 
@@ -153,7 +169,7 @@ export default function TranslationPanel({ recognizedText = '' }) {
         <div className="flex items-center justify-end gap-2 pt-1">
           <Button
             onClick={handleCopy}
-            disabled={!translatedText}
+            disabled={!translatedText && !recognizedText}
             variant="ghost"
             size="sm"
             icon={copied ? Check : Copy}
@@ -164,13 +180,13 @@ export default function TranslationPanel({ recognizedText = '' }) {
 
           <Button
             onClick={handleSpeak}
-            disabled={!translatedText}
+            disabled={!translatedText && !recognizedText}
             variant="outline"
             size="sm"
             icon={Volume2}
             className="min-h-[38px]"
           >
-            {t('speakTranslation', 'Speak')}
+            {translatedText ? t('speakTranslation', 'Speak') : t('speakSource', 'Speak Original')}
           </Button>
         </div>
       </div>

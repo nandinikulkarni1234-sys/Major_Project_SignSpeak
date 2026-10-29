@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { SettingsProvider } from './context/SettingsContext';
 import { LanguageProvider } from './context/LanguageContext';
-import Sidebar from './components/common/Sidebar';
 import Navbar from './components/common/Navbar';
 import AudioToast from './components/common/AudioToast';
 import AboutModal from './components/common/AboutModal';
@@ -19,7 +18,6 @@ import { useSettings } from './context/SettingsContext';
 
 function AppContent() {
   const [activePage, setActivePage] = useState('home');
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const { backgroundColor, backgroundPresets } = useSettings();
 
@@ -53,26 +51,17 @@ function AppContent() {
       style={customBgStyle}
       className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B1716] text-[#17201F] dark:text-slate-100 flex flex-col font-sans transition-colors duration-200"
     >
-      {/* Sidebar Navigation */}
-      <Sidebar
+      {/* Top Menu Bar (Converted from Sidebar) */}
+      <Navbar
         activePage={activePage}
         setActivePage={setActivePage}
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
         onOpenAbout={() => setIsAboutOpen(true)}
       />
 
-      {/* Main Content Area */}
-      <div className="lg:pl-64 flex flex-col flex-1 min-w-0">
-        {/* Top Navbar */}
-        <Navbar
-          activePage={activePage}
-          onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
-          onOpenAbout={() => setIsAboutOpen(true)}
-        />
-
-        {/* Page Viewport */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+      {/* Main Content Area - Full width, clean presentation */}
+      <div className="flex flex-col flex-1 min-w-0">
+        {/* Page Viewport - Full width for landing hero, padded container for tool pages */}
+        <main className={`flex-1 w-full min-w-0 ${activePage === 'home' ? '' : 'p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto'}`}>
           {renderActivePage()}
         </main>
 
